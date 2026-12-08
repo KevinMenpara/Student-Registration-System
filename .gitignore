@@ -4,3 +4,5 @@ SRS/k_env/
 # Local database and secrets
 *.sqlite3
 .env
+SRS/media/
+__pycache__/
