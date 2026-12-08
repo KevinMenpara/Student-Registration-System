@@ -30,6 +30,14 @@ DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 # ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
 ALLOWED_HOSTS = ['*']
 
+# Django needs the site's https origin to accept form posts behind a proxy.
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{host}"
+    for host in [os.getenv('RENDER_EXTERNAL_HOSTNAME'), *os.getenv('CSRF_TRUSTED_HOSTS', '').split(',')]
+    if host
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 # Application definition
 INSTALLED_APPS = [
     'jazzmin',
@@ -90,17 +98,26 @@ WSGI_APPLICATION = 'SRS.wsgi.application'
 #         }
 #     }
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# DATABASE_URL (e.g. a Postgres URL) when set; otherwise a local SQLite file.
+# On Render's free tier the SQLite file resets on every deploy, which suits the demo.
+if os.getenv('DATABASE_URL'):
+    import dj_database_url
+    DATABASES = {'default': dj_database_url.parse(os.environ['DATABASE_URL'], conn_max_age=600)}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
 
 STORAGES = {
 
+    # Uploads go to Azure Blob Storage when it's configured, otherwise to local disk.
     "default": {
         "BACKEND": "storages.backends.azure_storage.AzureStorage"
+        if os.getenv('AZURE_ACCOUNT_KEY')
+        else "django.core.files.storage.FileSystemStorage"
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
@@ -168,7 +185,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media/')
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Email settings
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Real email when Gmail credentials are set; otherwise one-time codes are
+# written to the server log (enough for a demo).
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if os.getenv('EMAIL_HOST_USER')
+    else 'django.core.mail.backends.console.EmailBackend'
+)
 EMAIL_USE_TLS = True
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_HOST_USER = str(os.getenv('EMAIL_HOST_USER'))

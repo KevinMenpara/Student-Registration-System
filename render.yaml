@@ -1,0 +1,34 @@
+# Render Blueprint: New → Blueprint → pick this repository.
+# Deploys the app as a free web service with demo data.
+#
+# Demo login: student@demo.test / DemoStudent2026 (created by `seed_demo`).
+# On the free plan the SQLite database and uploads reset on every deploy and
+# restart, which keeps the demo clean. Set DATABASE_URL for persistent data.
+services:
+  - type: web
+    name: kmenpara-srs
+    runtime: python
+    plan: free
+    rootDir: SRS
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py seed_demo && gunicorn SRS.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      # Password for admin@demo.test (Django admin at /admin/). Shown in the Render dashboard.
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      # Optional: real OTP emails (Gmail address + app password). Without them, codes go to the logs.
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      # Optional: Razorpay test-mode keys for the fee payment step.
+      - key: RAZOR_KEY_ID
+        sync: false
+      - key: RAZOR_KEY_SECRET
+        sync: false
