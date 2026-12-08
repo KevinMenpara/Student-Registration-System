@@ -1,3 +1,6 @@
 SRS/venv/
 SRS/k_env/
 /SRS/.env
+# Local database and secrets
+*.sqlite3
+.env
