@@ -16,7 +16,7 @@ from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from main.models import Application, ApplicantResponse, Deadline, Question, Test
+from main.models import Application, ApplicantResponse, Deadline, Notification, Question, Test
 
 DEMO_EMAIL = "student@demo.test"
 DEMO_PASSWORD = "DemoStudent2026"
@@ -116,6 +116,12 @@ class Command(BaseCommand):
                 "payment_id": "demo_payment",
                 "payment_receipt": _ensure("demo/payment_receipt.pdf", lambda: _pdf("Payment receipt")),
             },
+        )
+
+        Notification.objects.get_or_create(
+            filter_flag="S",
+            recipient=app,
+            content="Welcome! Your application is accepted and the test is open.",
         )
 
         # Fresh test for every visitor session after a restart.

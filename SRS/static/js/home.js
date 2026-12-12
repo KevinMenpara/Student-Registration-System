@@ -183,9 +183,21 @@
   });
 
   /**
+   * Start a slider only when the page has it and it has slides. Swiper's loop
+   * mode throws on an empty list (e.g. a dashboard with no notifications).
+   */
+  function startSwiper(selector, options) {
+    const el = document.querySelector(selector);
+    if (!el) return null;
+    const slides = el.querySelectorAll('.swiper-slide').length;
+    if (slides === 0) return null;
+    return new Swiper(el, { ...options, loop: slides > 1 && options.loop });
+  }
+
+  /**
    * Portfolio details slider
    */
-  new Swiper('.portfolio-details-slider', {
+  startSwiper('.portfolio-details-slider', {
     speed: 400,
     loop: true,
     autoplay: {
@@ -202,7 +214,7 @@
   /**
    * Testimonials slider
    */
-  new Swiper('.testimonials-slider', {
+  startSwiper('.testimonials-slider', {
     speed: 600,
     loop: true,
     autoplay: {
