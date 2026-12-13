@@ -1,6 +1,8 @@
 # Student-Registration-System
 This project is part of our institute's pre-final year Course IT314-Software Development.
 
+**Live demo:** https://srs.kevinmenpara.com. Log in with `student@demo.test` / `DemoStudent2026`. It runs on Render's free tier, so the first visit can take up to a minute to wake the app.
+
 
 ## Installation and Guide
 
