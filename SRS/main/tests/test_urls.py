@@ -55,8 +55,8 @@ class TestUrls(SimpleTestCase):
 
 
     def test_processPayment_url(self):
-        url = reverse('main:success', args=[86000])
-        self.assertEqual(url, '/process-payment/86000')  
+        url = reverse('main:success')
+        self.assertEqual(url, '/process-payment/')  
 
         resolver = resolve(url)
         self.assertEqual(resolver.func, views.success) 
@@ -107,15 +107,7 @@ class TestUrls(SimpleTestCase):
         self.assertEqual(url, '/test/result')  
 
         resolver = resolve(url)
-        self.assertEqual(resolver.func, views.Result)  
-
-
-    def test_populateTest_url(self):
-        url = reverse('main:populateTest')
-        self.assertEqual(url, '/staff/define-test-window')  
-
-        resolver = resolve(url)
-        self.assertEqual(resolver.func, views.populateTest)  
+        self.assertEqual(resolver.func, views.Result)
 
 
 

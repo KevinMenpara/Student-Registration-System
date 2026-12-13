@@ -592,13 +592,17 @@ class Test_view_PayFees(TestCase):
         self.assertRedirects(response, '/login/?next=/pay_fees/')
 
 
-    def test_get_payFeesPage_authorized(self):
+    # Razorpay is mocked so the test doesn't call the real API.
+    @patch('main.views.razorpay_client.order.create', return_value={'id': 'order_test123'})
+    def test_get_payFeesPage_authorized(self, mocked_create):
         self.client.login(username='testuser@gmail.com', password='TestPassword@123')
         response = self.client.get(self.payFees_url)
 
         self.assertEqual(response.status_code,302)
-        expected_razorpay_url = "https://razorpay.com/payment-button/pl_MgAaDNUDkk2msX"
+        expected_razorpay_url = "https://razorpay.com/payment-button/pl_OpZhXyEkIYg5gS"
         self.assertIn(expected_razorpay_url, response.url)
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.order_id, 'order_test123')
 
     
     def test_payFees_fees_already_paid(self):
