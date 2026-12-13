@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Actions are pinned to exact commits so a moved tag can't change what runs.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: SRS
+    env:
+      SECRET_KEY: ci-only-not-secret
+      DEBUG: "False"
+      # A fresh database, not the committed db.sqlite3.
+      DATABASE_URL: sqlite:////tmp/ci.sqlite3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.11" # Render runs 3.11.9
+          cache: pip
+          cache-dependency-path: SRS/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Django system checks
+        run: python manage.py check
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests (85, Razorpay and email mocked)
+        run: python manage.py test main
+      # The same steps Render runs on deploy.
+      - name: Deploy path (migrate, demo data, static files)
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_demo
+          python manage.py collectstatic --noinput
